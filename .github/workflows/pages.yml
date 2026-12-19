@@ -1,0 +1,59 @@
+name: Construir y publicar en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pruebas del constructor
+        run: python3 tests/test_build.py
+
+      - name: Descargar los textos de Sefaria (solo las carpetas necesarias)
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/Sefaria/Sefaria-Export.git Sefaria-Export
+          cd Sefaria-Export
+          git sparse-checkout set json/Tanakh json/Mishnah json/Talmud json/Kabbalah
+          echo "Carpetas descargadas:"; ls json
+
+      - name: Construir el sitio (filtra licencias e incrusta todo el texto)
+        run: python3 tools/build.py --export Sefaria-Export --out dist
+
+      - name: Resumen de lo incluido y lo omitido
+        run: |
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat dist/build-report.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#111111">
+<meta name="description" content="Sefarim: Tanaj, Mishná, Talmud de Babilonia y Zohar en hebreo/arameo con traducciones libres. Todo el texto va incluido en el sitio para leer sin conexión.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Sefarim · Tanaj, Mishná, Talmud y Zohar</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#111111;--panel:#1a1a1a;--panel2:#222;--line:#333;--ink:#eee8d6;--mut:#aca58f;--gold:#e8c96a;--gold-ink:#171204;--bronze:#b08d57;--hl:rgba(232,201,106,.16);--fs:19px;
+  --serif:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --heb:'Noto Serif Hebrew','SBL Hebrew','Ezra SIL','Frank Ruehl CLM','David','Times New Roman',serif}
+@media (prefers-color-scheme:light){:root{--bg:#faf6ec;--panel:#fff;--panel2:#f1e9d6;--line:#ddd2b8;--ink:#241d10;--mut:#6f6450;--gold:#8a6d12;--gold-ink:#fff;--bronze:#8a6d3a;--hl:rgba(138,109,18,.14)}}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+#progress{position:fixed;top:0;left:0;height:3px;background:var(--gold);width:0;z-index:60}
+button,select,input{font-family:var(--sans);color:inherit}
+button,.tab{min-height:40px;padding:8px 13px;border-radius:20px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.activo,.tab.activo{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-weight:700}
+button.gold{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-weight:700}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+select,input[type=search],input[type=text]{min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:14px;padding:8px 10px;max-width:100%}
+header.bar{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar-in{max-width:920px;margin:0 auto;padding:9px 14px 7px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.brand{font-size:19px;font-weight:700;letter-spacing:.04em;color:var(--ink);text-decoration:none;margin-right:auto;order:1}
+.fs{order:2;display:flex;gap:6px}
+.tabs{order:3;width:100%}
+@media (max-width:480px){.bar-in button,.bar-in .tab{padding:6px 10px;min-height:36px;font-size:13px}.bar-in{gap:6px}}
+@media (min-width:760px){.tabs{order:2;width:auto;margin-right:0}.fs{order:3}.brand{margin-right:6px}.bar-in .tabs{margin-right:auto}}
+.brand b{color:var(--gold);font-family:var(--heb);margin-right:4px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+#where{max-width:920px;margin:0 auto;padding:0 16px 8px;font:12.5px var(--sans);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#searchwrap{max-width:920px;margin:0 auto;padding:2px 14px 12px;font-family:var(--sans)}
+#searchrow{display:flex;gap:7px;flex-wrap:wrap}
+#q{flex:1 1 220px;min-height:44px;font-size:16px;border-color:var(--bronze)}
+#results{margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--panel);max-height:52vh;overflow-y:auto}
+#results a{display:block;padding:11px 14px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.5}
+#results a:last-child{border-bottom:0}
+#results a b{color:var(--gold)}
+#results .snip{color:var(--mut);display:block;font-size:13.5px}
+#results .snip.he{direction:rtl;font-family:var(--heb);font-size:16px}
+#results .msg{padding:12px 14px;color:var(--mut);font-size:14px}
+mark{background:var(--hl);color:var(--gold);border-radius:3px;padding:0 1px}
+main{max-width:860px;margin:0 auto;padding:26px 20px 80px}
+.hero{padding:14px 0 4px}
+.kicker{font:12.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 10px}
+.hero h1{font-size:clamp(34px,7.5vw,54px);line-height:1.1;margin:0 0 12px;font-weight:normal}
+.hero h1 .he{font-family:var(--heb);color:var(--gold);font-size:.8em;margin-left:.3em}
+.sub{color:var(--mut);font-size:16.5px;line-height:1.65;margin:0;max-width:64ch}
+.card{display:block;text-decoration:none;color:var(--ink);border-top:1px solid var(--line);padding:22px 2px 20px}
+.card:last-of-type{border-bottom:1px solid var(--line)}
+.card .meta{font:12.5px var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--bronze);margin:0 0 6px}
+.card h2{font-size:clamp(25px,5.5vw,34px);font-weight:normal;margin:0 0 8px}
+.card h2 .he{font-family:var(--heb);color:var(--gold);font-size:.85em;margin-left:.3em}
+.card p{color:var(--mut);font-size:16px;line-height:1.65;margin:0 0 10px;max-width:64ch}
+.card .go{font:14px var(--sans);color:var(--gold)}
+h3.group{font:600 12.5px var(--sans);letter-spacing:.15em;text-transform:uppercase;color:var(--bronze);margin:34px 0 2px}
+.note{border:1px solid var(--bronze);background:var(--panel);border-radius:12px;padding:15px 17px;font-size:15.5px;line-height:1.7;margin:22px 0}
+.note b{color:var(--gold)}
+.note a{color:var(--gold)}
+.note .bar2{height:8px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);margin:10px 0;overflow:hidden}
+.note .bar2 i{display:block;height:100%;background:var(--gold);width:0}
+.crumb{font:13px var(--sans);color:var(--mut);margin:0 0 8px}
+.crumb a{color:var(--gold);text-decoration:none;padding:6px 2px;display:inline-block}
+h1.title{font-size:clamp(28px,6vw,40px);font-weight:normal;line-height:1.2;margin:0 0 8px}
+h1.title .he{font-family:var(--heb);color:var(--gold);font-size:.85em;margin-left:.25em}
+.fuente{color:var(--mut);font-size:14px;line-height:1.65;margin:0 0 14px;max-width:70ch}
+.fuente a{color:var(--gold)}
+.tools-row{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0 6px;font-family:var(--sans);align-items:center}
+.seg{display:inline-flex;gap:0}
+.seg button{border-radius:0;margin-left:-1px}
+.seg button:first-child{border-radius:20px 0 0 20px;margin-left:0}
+.seg button:last-child{border-radius:0 20px 20px 0}
+.worklist{list-style:none;margin:6px 0 0;padding:0}
+.worklist li a{display:flex;align-items:baseline;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;min-height:44px}
+.worklist .nm{flex:1;font-size:18px}
+.worklist .he{font-family:var(--heb);color:var(--gold);font-size:18px}
+.worklist .ct{font:12.5px var(--sans);color:var(--mut);white-space:nowrap}
+.worklist .lg{font:11px var(--sans);color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+details.jump{margin:6px 0 18px;font-family:var(--sans)}
+details.jump summary{cursor:pointer;color:var(--gold);padding:8px 0;font-size:14px}
+.numgrid{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0}
+.numgrid a{min-width:2.5rem;text-align:center;padding:8px 8px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px}
+.numgrid a.activo{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-weight:700}
+.seg-row{display:grid;grid-template-columns:1fr;gap:4px 28px;padding:9px 6px;border-radius:8px;scroll-margin-top:150px}
+.seg-row.flash{background:var(--hl)}
+.seg-row p{margin:0}
+.he-t{direction:rtl;text-align:right;font-family:var(--heb);font-size:calc(var(--fs) + 5px);line-height:1.95}
+.tr-t{font-size:var(--fs);line-height:1.7}
+.tr-t+.tr-t{margin-top:.5em;border-top:1px dotted var(--line);padding-top:.5em}
+.tr-t .by{display:block;font:11.5px var(--sans);color:var(--mut)}
+.n{font:600 .62em var(--sans);color:var(--gold);vertical-align:super;margin:0 .4em}
+.he-t .n{margin:0 0 0 .5em}
+.both .tr-t .n{display:none}
+.seg-row small,.tr-t small{font-size:.8em}
+@media (min-width:900px){
+  main.wide{max-width:1100px}
+  .both .seg-row{grid-template-columns:1fr 1fr;direction:ltr}
+  .both .he-t{order:2}
+}
+.nextbook{display:flex;justify-content:space-between;gap:10px;margin:34px 0 10px;flex-wrap:wrap;font-family:var(--sans)}
+.nextbook a{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:10px 18px;color:var(--ink);text-decoration:none;font-size:14px}
+.credits{font:13px/1.65 var(--sans);color:var(--mut);border-top:1px solid var(--line);margin-top:26px;padding-top:14px}
+.credits a{color:var(--gold)}
+table.src{width:100%;border-collapse:collapse;font:14px/1.5 var(--sans)}
+table.src td,table.src th{border-bottom:1px solid var(--line);padding:9px 6px;text-align:left;vertical-align:top}
+table.src th{color:var(--bronze);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+footer{border-top:1px solid var(--line);color:var(--mut);font:12.5px/1.7 var(--sans);text-align:center;padding:20px 16px 34px;margin-top:40px}
+footer a{color:var(--gold)}
+.estado{color:var(--mut);font-size:16px;line-height:1.6;padding:30px 0}
+#topbtn{position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:40;width:44px;height:44px;border-radius:50%;justify-content:center;padding:0}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));z-index:70;background:var(--gold);color:var(--gold-ink);font:600 14px var(--sans);border-radius:999px;padding:10px 18px;display:none}
+#toast button{margin-left:10px;min-height:30px;padding:3px 12px}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="#/"><b>א</b>SEFARIM</a>
+    <span class="fs"><button type="button" id="fs-minus" aria-label="Letra más pequeña">A−</button>
+    <button type="button" id="fs-plus" aria-label="Letra más grande">A+</button></span>
+    <nav class="tabs" id="tabs" aria-label="Navegación">
+      <button id="btn-search" type="button" aria-expanded="false">Buscar</button>
+    </nav>
+  </div>
+  <div id="where" aria-live="polite"></div>
+  <div id="searchwrap" hidden>
+    <div id="searchrow">
+      <input id="q" type="search" placeholder="Buscar: «Génesis 1:1», «Berajot 2a», «Avot 1:1» o una palabra…" aria-label="Buscar en la biblioteca" autocomplete="off">
+      <select id="scope" aria-label="Dónde buscar">
+        <option value="*">Toda la biblioteca</option>
+      </select>
+    </div>
+    <div id="results" hidden></div>
+  </div>
+</header>
+
+<main id="app"><div class="estado">Cargando…</div></main>
+<button id="topbtn" type="button" aria-label="Volver arriba" hidden>↑</button>
+<div id="toast" role="status"></div>
+<noscript><p style="padding:20px">Esta biblioteca necesita JavaScript.</p></noscript>
+
+<script>
+/* Los archivos de datos se registran con estas dos funciones. */
+var __IDXDATA=null,__WORKS={};
+function __idx(o){__IDXDATA=o}
+function __w(k,o){__WORKS[k]=o}
+</script>
+<script src="__IDX__"></script>
+<script>
+"use strict";
+/* ================== utilidades ================== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>Number(n).toLocaleString("es-ES");
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+             set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const P=Object.assign({mode:"both",tr:"es",fs:19,nik:"all"},store.get("sefarim:prefs",{}));
+const savePrefs=()=>store.set("sefarim:prefs",P);
+document.documentElement.style.setProperty("--fs",P.fs+"px");
+
+const IDX=__IDXDATA;
+const LANG={he:"Hebreo/arameo",en:"English",es:"Español",fr:"Français"};
+const LANG_SHORT={he:"עב",en:"EN",es:"ES",fr:"FR"};
+const BUILD=IDX?IDX.build:"";
+
+/* normalización para búsquedas: sin acentos, sin vocales/cantilación hebreas, sin etiquetas */
+const NIK_ALL=/[\u0591-\u05AF\u05B0-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g;
+const NIK_CANT=/[\u0591-\u05AF]/g;
+function stripTags(s){return s.replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&")}
+function norm(s){return stripTags(String(s)).replace(/\u05BE/g," ").replace(NIK_ALL,"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim()}
+function hebShow(s){
+  if(P.nik==="none")return s.replace(NIK_ALL,"");
+  if(P.nik==="vowels")return s.replace(NIK_CANT,"");
+  return s;
+}
+
+/* ================== índice ================== */
+const WI={};          /* "tanaj/genesis" -> {c,w,g} */
+const ORDER={};       /* corpus -> [claves en orden] */
+const ALIAS=[];       /* [normalizado, clave] */
+if(IDX){
+  IDX.corpora.forEach(c=>{
+    ORDER[c.id]=[];
+    c.groups.forEach(g=>g.works.forEach(w=>{
+      const k=c.id+"/"+w.id;WI[k]={c,w,g,k};ORDER[c.id].push(k);
+      const names=new Set([w.es,w.es.replace(/\s*\(.*?\)/g,""),w.en,w.he]);
+      names.forEach(n=>{const x=norm(n);if(x)ALIAS.push([x,k])});
+    }));
+  });
+}
+const corpusOf=id=>IDX.corpora.find(c=>c.id===id);
+
+/* ================== carga de textos ================== */
+const LRU=[];let pinned="";
+function loadWork(k){
+  if(__WORKS[k])return Promise.resolve(__WORKS[k]);
+  const info=WI[k];
+  return new Promise((ok,fail)=>{
+    const s=document.createElement("script");
+    s.src="./"+info.w.f;
+    s.onload=()=>{s.remove();
+      LRU.push(k);while(LRU.length>10){const old=LRU.shift();if(old!==pinned)delete __WORKS[old]}
+      __WORKS[k]?ok(__WORKS[k]):fail(new Error("vacío"))};
+    s.onerror=()=>{s.remove();fail(new Error("no disponible"))};
+    document.head.appendChild(s);
+  });
+}
+
+/* ================== vistas ================== */
+let nav=0;
+const app=$("#app");
+function setWhere(t){$("#where").textContent=t;document.title=t?t+" · Sefarim":"Sefarim · Tanaj, Mishná, Talmud y Zohar"}
+function setTab(id){document.querySelectorAll("[data-tab]").forEach(a=>a.classList.toggle("activo",a.dataset.tab===id))}
+function footer(){return `<footer>Sefarim · todo el texto va incluido en este sitio (sin servidores externos). Solo se usan versiones de dominio público o de licencia libre; consulta <a href="#/fuentes">fuentes y licencias</a>.<br>Versión de datos ${esc(BUILD)}</footer>`}
+function noData(){
+  setWhere("");setTab("");
+  app.innerHTML=`<div class="hero"><p class="kicker">Sin datos</p><h1>Sefarim</h1></div>
+  <div class="note"><b>Esta copia aún no tiene los textos.</b> El archivo <code>src/index.html</code> es solo la plantilla: ejecuta
+  <code>python3 tools/build.py --export Sefaria-Export</code> (o deja que GitHub Actions lo haga, ver el README) y abre la carpeta <code>dist/</code>.</div>`;
+}
+
+/* ---- inicio ---- */
+function viewHome(){
+  setWhere("");setTab("");
+  const last=store.get("sefarim:last",null);
+  const cont=last&&WI[last.c+"/"+last.w]?`<div class="note"><b>Continuar leyendo:</b> <a href="#/r/${last.c}/${last.w}/${encodeURIComponent(last.u)}">${esc(WI[last.c+"/"+last.w].w.es)} ${esc(last.u)}</a></div>`:"";
+  const totals=IDX.corpora.map(c=>c.groups.reduce((a,g)=>a+g.works.length,0));
+  app.innerHTML=`
+  <div class="hero">
+    <p class="kicker">Biblioteca judía · hebreo, arameo, español e inglés</p>
+    <h1>Sefarim <span class="he" dir="rtl" lang="he">ספרים</span></h1>
+    <p class="sub">Tanaj, Mishná, Talmud de Babilonia y Zohar: el texto original con traducciones de dominio público o licencia libre, completo dentro de esta página para leerlo sin conexión.</p>
+  </div>
+  ${cont}
+  <h3 class="group">Los cuatro libros</h3>
+  ${IDX.corpora.map((c,i)=>`<a class="card" href="#/c/${c.id}"><p class="meta">${totals[i]} ${c.id==="mishna"||c.id==="talmud"?"tratados":"libros"}</p>
+    <h2>${esc(c.es)} <span class="he" dir="rtl" lang="he">${esc(c.he)}</span></h2><p>${esc(c.d)}</p><span class="go">Abrir el índice →</span></a>`).join("")}
+  <div class="note" id="offcard"></div>
+  <div class="note"><b>Cómo leer aquí.</b> En cada texto puedes ver solo el original, solo la traducción o ambos en paralelo, quitar las vocales y la cantilación del hebreo y cambiar el tamaño de letra. Busca por referencia («Génesis 1:1», «Berajot 2a», «Avot 3:1») o por palabras, en hebreo o en español/inglés, con o sin vocales.</div>
+  ${footer()}`;
+  drawOffline();
+}
+
+/* ---- sin conexión ---- */
+const OFF={state:"idle",done:0,total:0,failed:0,sw:"checking"};
+function drawOffline(){
+  const el=$("#offcard");if(!el)return;
+  const mb=IDX.corpora.reduce((a,c)=>a+c.groups.reduce((b,g)=>b+g.works.reduce((s,w)=>s+w.sz,0),0),0)/1048576;
+  let body;
+  if(OFF.sw==="none")body=`Para guardar la biblioteca en tu dispositivo, abre esta página desde su dirección <b>https</b> (por ejemplo, la de GitHub Pages) e instálala. Abierta como archivo local no puede guardarse.`;
+  else if(OFF.total&&OFF.done>=OFF.total)body=`✔ <b>Toda la biblioteca está guardada</b> (${fmt(OFF.total)} archivos). Puedes usarla sin internet.`;
+  else if(OFF.state==="running")body=`Guardando… ${fmt(OFF.done)} de ${fmt(OFF.total)} archivos.<div class="bar2"><i style="width:${OFF.total?Math.round(100*OFF.done/OFF.total):0}%"></i></div>`;
+  else body=`Los textos (${mb.toFixed(0)} MB sin comprimir, unos ${Math.max(1,Math.round(mb/4))} MB de descarga) se guardan para leer sin internet.${OFF.total?` Guardados: ${fmt(OFF.done)} de ${fmt(OFF.total)}.`:""}${OFF.failed?` <b>${OFF.failed} archivos fallaron</b>; vuelve a intentarlo.`:""}
+    <div class="tools-row"><button class="gold" id="btn-offline" type="button">⬇ Guardar todo para leer sin conexión</button></div>`;
+  el.innerHTML=`<b>Sin conexión.</b> ${body}`;
+  const b=$("#btn-offline");if(b)b.onclick=startOffline;
+}
+function swMsg(m){navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage(m))}
+function startOffline(){OFF.state="running";OFF.failed=0;drawOffline();swMsg({type:"precache"});
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
+if("serviceWorker" in navigator&&location.protocol!=="file:"){
+  navigator.serviceWorker.addEventListener("message",ev=>{
+    const m=ev.data||{};
+    if(m.type==="status"||m.type==="progress"||m.type==="complete"||m.type==="incomplete"){
+      OFF.done=m.done;OFF.total=m.total;OFF.failed=m.failed||0;
+      OFF.state=m.type==="progress"?"running":"idle";
+      if(m.type==="status"&&OFF.total&&OFF.done<OFF.total&&store.get("sefarim:auto",true)&&!(navigator.connection&&navigator.connection.saveData)){
+        store.set("sefarim:auto",false);setTimeout(startOffline,2500)}
+      drawOffline();
+    }
+  });
+  navigator.serviceWorker.register("./sw.js").then(()=>{OFF.sw="ok";swMsg({type:"status"})}).catch(()=>{OFF.sw="none";drawOffline()});
+  let had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had)toast("Hay una versión nueva","Recargar",()=>location.reload());had=true});
+}else OFF.sw="none";
+function toast(t,btn,fn){const e=$("#toast");e.innerHTML=esc(t)+(btn?` <button type="button">${esc(btn)}</button>`:"");e.style.display="block";
+  if(btn)e.querySelector("button").onclick=fn;else setTimeout(()=>e.style.display="none",3500)}
+
+/* ---- índice de un corpus ---- */
+function viewCorpus(cid){
+  const c=corpusOf(cid);if(!c)return viewHome();
+  setTab(cid);setWhere(c.es);
+  const nWorks=c.groups.reduce((a,g)=>a+g.works.length,0);
+  const row=(w)=>`<li data-n="${esc(norm(w.es+" "+w.en+" "+w.he))}"><a href="#/r/${cid}/${w.id}"><span class="nm">${esc(w.es)}</span><span class="he" dir="rtl" lang="he">${esc(w.he)}</span>
+    <span class="ct">${fmt(w.n)} ${w.n===1?c.unit.toLowerCase():c.units.toLowerCase()}</span>${w.l.map(l=>`<span class="lg" title="${LANG[l]}">${LANG_SHORT[l]}</span>`).join("")}</a></li>`;
+  app.innerHTML=`
+  <p class="crumb"><a href="#/">Inicio</a> · ${esc(c.es)}</p>
+  <h1 class="title">${esc(c.es)} <span class="he" dir="rtl" lang="he">${esc(c.he)}</span></h1>
+  <p class="fuente">${esc(c.d)}</p>
+  <div class="tools-row"><input type="search" id="flt" placeholder="Filtrar ${nWorks} obras…" aria-label="Filtrar obras"></div>
+  ${c.groups.map(g=>`<section class="grp"><h3 class="group">${esc(g.es)} ${g.he?`<span dir="rtl" lang="he">· ${esc(g.he)}</span>`:""}</h3>
+    <ul class="worklist">${g.works.map(w=>row(w)).join("")}</ul></section>`).join("")}
+  ${footer()}`;
+  $("#flt").oninput=e=>{const q=norm(e.target.value);
+    app.querySelectorAll(".worklist li").forEach(li=>li.hidden=q&&!li.dataset.n.includes(q));
+    app.querySelectorAll(".grp").forEach(s=>s.hidden=!s.querySelector("li:not([hidden])"))};
+}
+
+/* ---- lector ---- */
+function trVersions(w){return Object.keys(w.v).filter(v=>w.v[v].g!=="he")}
+function pickTr(w){const t=trVersions(w);if(P.trv&&t.includes(P.trv))return P.trv;return t.find(v=>w.v[v].g===P.tr)||t[0]||null}
+function normUnit(c,label,w){
+  if(!label)return w.u[0][0];
+  if(w.u.some(u=>u[0]===label))return label;
+  if(/^\d+$/.test(label)&&w.u.some(u=>u[0]===label+"a"))return label+"a";
+  return null;
+}
+async function viewReader(cid,wid,param){
+  const my=++nav,k=cid+"/"+wid,info=WI[k];
+  if(!info){return viewCorpus(cid)}
+  setTab(cid);setWhere(info.w.es);
+  app.innerHTML=`<div class="estado">Cargando ${esc(info.w.es)}…</div>`;
+  let w;pinned=k;
+  try{w=await loadWork(k)}catch(e){
+    if(my!==nav)return;
+    app.innerHTML=`<p class="crumb"><a href="#/">Inicio</a> · <a href="#/c/${cid}">${esc(info.c.es)}</a></p><div class="note"><b>Este texto no está disponible ahora.</b> No se pudo cargar el archivo y no está guardado en el dispositivo. Conéctate una vez a internet y pulsa «Guardar todo para leer sin conexión» en el <a href="#/">inicio</a>.</div>`;return}
+  if(my!==nav)return;
+  const [lab,segN]=(param||"").split(":");
+  let ul=normUnit(info.c,lab,w),missing=false;
+  if(ul===null){ul=w.u[0][0];missing=true}
+  const idx=w.u.findIndex(u=>u[0]===ul),segs=w.u[idx][1],c=info.c;
+  const hasHe=!!w.v.he,tv=pickTr(w),hasTr=!!tv;
+  let mode=P.mode;if(!hasTr)mode="orig";else if(!hasHe)mode="tr";
+  const trs=trVersions(w);
+  const n=Math.max(...Object.values(segs).map(a=>a.length));
+  let rows="";
+  for(let i=0;i<n;i++){
+    const he=hasHe&&segs.he&&segs.he[i]?`<p class="he-t" dir="rtl" lang="he">${hebShow(segs.he[i])}<span class="n">${i+1}</span></p>`:"";
+    let tr="";
+    if(hasTr&&mode!=="orig"){
+      if(segs[tv]&&segs[tv][i])tr=`<p class="tr-t" lang="${w.v[tv].g}"><span class="n">${i+1}</span>${segs[tv][i]}</p>`;
+    }
+    if(!he&&!tr)continue;
+    rows+=`<div class="seg-row" id="s-${i+1}">${mode==="tr"?"":he}${mode==="orig"?"":tr}</div>`;
+  }
+  /* si la traducción elegida no tiene esta unidad, avisar */
+  const trHere=hasTr&&segs[tv]&&segs[tv].some(Boolean);
+  const prev=prevNext(k,idx,w,-1),next=prevNext(k,idx,w,1);
+  const jump=w.u.length>1?`<details class="jump"><summary>Ir a otro ${esc(c.unit.toLowerCase())} (${fmt(w.u.length)})</summary><div class="numgrid">${w.u.map(u=>`<a href="#/r/${k}/${encodeURIComponent(u[0])}" class="${u[0]===ul?"activo":""}">${esc(u[0])}</a>`).join("")}</div></details>`:"";
+  const verLine=Object.keys(w.v).map(v=>w.v[v]);
+  app.className=(mode==="both"?"wide":"");
+  app.innerHTML=`
+  <p class="crumb"><a href="#/">Inicio</a> · <a href="#/c/${cid}">${esc(c.es)}</a> · ${esc(w.es)}</p>
+  <h1 class="title">${esc(w.es)} ${w.u.length>1||w.u[0][0]!=="1"?esc(ul):""} <span class="he" dir="rtl" lang="he">${esc(w.he||"")}</span></h1>
+  <div class="tools-row">
+    <span class="seg" role="group" aria-label="Qué mostrar">
+      ${hasHe?`<button type="button" data-mode="orig" class="${mode==="orig"?"activo":""}">Original</button>`:""}
+      ${hasHe&&hasTr?`<button type="button" data-mode="both" class="${mode==="both"?"activo":""}">Ambos</button>`:""}
+      ${hasTr?`<button type="button" data-mode="tr" class="${mode==="tr"?"activo":""}">Traducción</button>`:""}
+    </span>
+    ${hasTr&&trs.length>1?`<select id="trsel" aria-label="Traducción">${trs.map(v=>`<option value="${v}" ${v===tv?"selected":""}>${LANG[w.v[v].g]} · ${esc(w.v[v].n.length>46?w.v[v].n.slice(0,44)+"…":w.v[v].n)}</option>`).join("")}</select>`:""}
+    ${hasHe?`<select id="nik" aria-label="Signos del hebreo"><option value="all" ${P.nik==="all"?"selected":""}>Vocales y cantilación</option><option value="vowels" ${P.nik==="vowels"?"selected":""}>Solo vocales</option><option value="none" ${P.nik==="none"?"selected":""}>Sin signos</option></select>`:""}
+  </div>
+  ${!hasTr?`<p class="fuente">No hay una traducción de licencia libre de este texto en la biblioteca; se muestra solo el original.</p>`:""}
+  ${hasTr&&!trHere&&mode!=="orig"?`<p class="fuente">La traducción «${esc(w.v[tv].n)}» no cubre este ${esc(c.unit.toLowerCase())}${trs.length>1?"; prueba con otra en el selector":""}.</p>`:""}
+  ${missing?`<p class="fuente">No encontré «${esc(lab)}» en este texto; te muestro el inicio.</p>`:""}
+  ${jump}
+  <div class="${mode==="both"?"both":""}" id="texto">${rows||'<p class="fuente">Esta sección no tiene texto en las versiones disponibles.</p>'}</div>
+  <nav class="nextbook">${prev?`<a href="${prev.h}">← ${esc(prev.t)}</a>`:"<span></span>"}${next?`<a href="${next.h}">${esc(next.t)} →</a>`:""}</nav>
+  <div class="credits"><b>Versiones en esta página.</b><br>${verLine.map(v=>`${LANG[v.g]}: ${esc(v.n)} · licencia ${esc(v.l||"—")}${/^https?:/.test(v.s)?` · <a href="${esc(v.s)}" target="_blank" rel="noopener">fuente</a>`:""}`).join("<br>")}
+  <br><a href="#/fuentes">Todas las fuentes y licencias</a></div>
+  ${footer()}`;
+  setWhere(`${c.es} · ${w.es} ${ul}`);
+  store.set("sefarim:last",{c:cid,w:wid,u:ul});
+  app.onclick=ev=>{
+    const b=ev.target.closest("[data-mode]");if(b){P.mode=b.dataset.mode;savePrefs();viewReader(cid,wid,ul)}
+  };
+  const ts=$("#trsel");if(ts)ts.onchange=()=>{P.tr=w.v[ts.value].g;P.trv=ts.value;savePrefs();viewReader(cid,wid,ul)};
+  const nk=$("#nik");if(nk)nk.onchange=()=>{P.nik=nk.value;savePrefs();viewReader(cid,wid,ul)};
+  const target=segN&&$("#s-"+segN);
+  if(target){target.scrollIntoView({block:"center"});target.classList.add("flash")}else window.scrollTo(0,0);
+}
+function prevNext(k,idx,w,d){
+  const info=WI[k],c=info.c;
+  const j=idx+d;
+  if(w.u[j])return {h:`#/r/${k}/${encodeURIComponent(w.u[j][0])}`,t:`${c.unit} ${w.u[j][0]}`};
+  const o=ORDER[c.id],pos=o.indexOf(k),nk=o[pos+d];
+  if(!nk)return null;
+  const ni=WI[nk];
+  /* al pasar a otra obra se abre su primera unidad */
+  return {h:`#/r/${nk}`,t:ni.w.es};
+}
+
+/* ---- fuentes ---- */
+function viewSources(){
+  setTab("");setWhere("Fuentes y licencias");
+  const order=["he","es","en","fr"];
+  const rows=IDX.src.slice().sort((a,b)=>order.indexOf(a.g)-order.indexOf(b.g)||a.t.localeCompare(b.t)).map(s=>
+    `<tr><td>${LANG[s.g]||s.g}</td><td>${esc(s.t)}</td><td>${esc(s.l||"—")}</td><td>${s.c.map(x=>esc(corpusOf(x)?corpusOf(x).es:x)).join(", ")}</td><td>${/^https?:/.test(s.u)?`<a href="${esc(s.u)}" target="_blank" rel="noopener">enlace</a>`:esc(s.u||"")}</td></tr>`).join("");
+  app.innerHTML=`<p class="crumb"><a href="#/">Inicio</a> · Fuentes y licencias</p>
+  <h1 class="title">Fuentes y licencias</h1>
+  <p class="fuente">Los textos proceden de <a href="https://www.sefaria.org" target="_blank" rel="noopener">Sefaria</a> (exportación pública de sus textos) y, para el Tanaj en español, de la Reina-Valera 1909 servida por la <a href="https://bible.helloao.org" target="_blank" rel="noopener">HelloAO Bible API</a>. Al construir el sitio solo se incluyen versiones de <b>dominio público, CC0, CC BY y CC BY-SA</b>; se excluyen las de uso no comercial (CC BY-NC), con derechos reservados o de licencia desconocida. Las versiones CC BY-SA conservan su licencia: si las reutilizas, hazlo con la misma licencia y atribución.</p>
+  <table class="src"><thead><tr><th>Idioma</th><th>Versión</th><th>Licencia</th><th>Dónde</th><th>Fuente</th></tr></thead><tbody>${rows}</tbody></table>
+  <p class="fuente" style="margin-top:18px">La Reina-Valera 1909 es una traducción cristiana del Antiguo Testamento: su numeración de capítulos y versículos puede diferir en algunos pasajes de la numeración hebrea (por ejemplo en Joel, Malaquías o los títulos de los Salmos), y su orden de libros y su traducción siguen otra tradición.</p>
+  ${footer()}`;
+}
+
+/* ================== búsqueda ================== */
+let searchTok=0;
+const resBox=$("#results"),qBox=$("#q"),scope=$("#scope");
+if(IDX)IDX.corpora.forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=c.es;scope.appendChild(o);
+  const a=document.createElement("a");a.className="tab";a.href="#/c/"+c.id;a.dataset.tab=c.id;a.textContent=c.id==="talmud"?"Talmud":c.es;$("#btn-search").before(a)});
+function refMatches(q){
+  const m=q.match(/^(.+?)\s+(\d+)\s*([ab])?(?:\s*[:.,]\s*(\d+))?$/i);
+  const name=norm(m?m[1]:q);
+  if(name.length<2)return [];
+  let hits=ALIAS.filter(a=>a[0]===name).map(a=>a[1]);
+  if(!hits.length)hits=ALIAS.filter(a=>a[0].startsWith(name)).map(a=>a[1]);
+  hits=[...new Set(hits)];
+  /* «2a»/«2b» solo tienen sentido en obras citadas por folio (Talmud, Zohar) */
+  if(m&&m[3])hits=hits.filter(k=>k.startsWith("talmud/")||k.startsWith("zohar/"));
+  hits=hits.slice(0,8);
+  return hits.map(k=>{
+    const info=WI[k],c=info.c,talm=c.id==="talmud"||c.id==="zohar";
+    let u="1",s="";
+    if(m){u=talm?(m[2]+(m[3]||"a").toLowerCase()):m[2];if(m[4])s=":"+m[4]}
+    return {k,h:`#/r/${k}/${encodeURIComponent(u+s)}`,t:`${c.es} · ${info.w.es}${m?" "+u+s:""}`,hasRef:!!m};
+  });
+}
+function snippet(text,toks){
+  const plain=stripTags(text),n=norm(plain);
+  const first=toks.map(t=>n.indexOf(t)).filter(i=>i>=0).sort((a,b)=>a-b)[0]||0;
+  /* la posición en el texto normalizado ≈ posición en el original (solo difiere con vocales hebreas) */
+  const heb=/[\u0590-\u05FF]/.test(plain);
+  const start=heb?0:Math.max(0,Math.min(plain.length-1,first-50));
+  let s=plain.slice(start,start+170);
+  let out=esc(s);
+  toks.forEach(t=>{if(/[\u0590-\u05FF]/.test(t))return;try{out=out.replace(new RegExp("("+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi"),"<mark>$1</mark>")}catch(e){}});
+  return (start>0?"… ":"")+out+(start+170<plain.length?" …":"");
+}
+async function runSearch(q){
+  const tok=++searchTok;
+  q=q.trim();
+  if(!q){resBox.hidden=true;return}
+  resBox.hidden=false;
+  const refs=refMatches(q);
+  let html=refs.map(r=>`<a href="${r.h}"><b>${esc(r.t)}</b><span class="snip">Abrir ${r.hasRef?"esta referencia":"el texto"}</span></a>`).join("");
+  resBox.innerHTML=html+`<div class="msg" id="sstat">Buscando…</div>`;
+  const toks=norm(q).split(" ").filter(Boolean);
+  if(!toks.length||toks.join("").length<2){$("#sstat").textContent=refs.length?"":"Escribe al menos dos letras.";return}
+  const keys=Object.keys(WI).filter(k=>scope.value==="*"||k.startsWith(scope.value+"/"));
+  let found=0,done=0;const MAX=150;
+  for(const k of keys){
+    if(tok!==searchTok)return;
+    let w;try{w=await loadWork(k)}catch(e){done++;continue}
+    if(tok!==searchTok)return;
+    let chunk="";
+    for(const [ul,segs] of w.u){
+      for(const vid in segs){
+        const arr=segs[vid];
+        for(let i=0;i<arr.length;i++){
+          const s=arr[i];if(!s)continue;
+          const n=norm(s);
+          if(toks.every(t=>n.includes(t))){
+            if(found>=MAX)break;found++;
+            const he=w.v[vid].g==="he";
+            chunk+=`<a href="#/r/${k}/${encodeURIComponent(ul+":"+(i+1))}"><b>${esc(WI[k].c.es)} · ${esc(w.es)} ${esc(ul)}:${i+1}</b><span class="snip ${he?"he":""}" ${he?'dir="rtl"':""}>${snippet(s,toks)}</span></a>`;
+            break;
+          }
+        }
+      }
+      if(found>=MAX)break;
+    }
+    done++;
+    if(chunk){const st=$("#sstat");if(st)st.insertAdjacentHTML("beforebegin",chunk)}
+    const st=$("#sstat");if(st)st.textContent=`Buscando… ${done} de ${keys.length} obras · ${found} resultados`;
+    if(found>=MAX){break}
+    if(done%3===0)await new Promise(r=>setTimeout(r,0));
+  }
+  if(tok!==searchTok)return;
+  const st=$("#sstat");
+  if(st)st.textContent=found>=MAX?`Mostrando los primeros ${MAX} resultados. Afina la búsqueda o elige un corpus.`:(found?`Fin de la búsqueda · ${found} resultados`:"Sin resultados en el texto. Prueba con otra palabra (la búsqueda ignora acentos y vocales hebreas).");
+}
+let st;
+qBox.addEventListener("input",()=>{clearTimeout(st);st=setTimeout(()=>runSearch(qBox.value),350)});
+qBox.addEventListener("keydown",e=>{if(e.key==="Enter"){clearTimeout(st);runSearch(qBox.value)}});
+scope.addEventListener("change",()=>runSearch(qBox.value));
+resBox.addEventListener("click",e=>{if(e.target.closest("a")){$("#searchwrap").hidden=true;$("#btn-search").setAttribute("aria-expanded","false")}});
+$("#btn-search").onclick=()=>{
+  const w=$("#searchwrap");w.hidden=!w.hidden;$("#btn-search").setAttribute("aria-expanded",String(!w.hidden));
+  if(!w.hidden)qBox.focus();else searchTok++;
+};
+
+/* ================== tamaño de letra, progreso, subir ================== */
+function setFs(d){P.fs=Math.max(14,Math.min(34,P.fs+d));document.documentElement.style.setProperty("--fs",P.fs+"px");savePrefs()}
+$("#fs-minus").onclick=()=>setFs(-2);$("#fs-plus").onclick=()=>setFs(2);
+addEventListener("scroll",()=>{
+  const h=document.documentElement,max=h.scrollHeight-h.clientHeight;
+  $("#progress").style.width=(max>0?100*h.scrollTop/max:0)+"%";
+  $("#topbtn").hidden=h.scrollTop<700;
+},{passive:true});
+$("#topbtn").onclick=()=>scrollTo({top:0,behavior:"smooth"});
+
+/* ================== enrutador ================== */
+function route(){
+  if(!IDX)return noData();
+  app.className="";app.onclick=null;
+  const h=decodeURIComponent(location.hash.replace(/^#\/?/,"")),p=h.split("/");
+  nav++;
+  if(p[0]==="c"&&p[1])return viewCorpus(p[1]);
+  if(p[0]==="r"&&p[1]&&p[2])return viewReader(p[1],p[2],p.slice(3).join("/"));
+  if(p[0]==="fuentes")return viewSources();
+  viewHome();
+}
+addEventListener("hashchange",route);
+route();
+</script>
+</body>
+</html>
