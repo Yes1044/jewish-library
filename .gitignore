@@ -1,0 +1,6 @@
+dist/
+dist-*/
+.cache/
+Sefaria-Export/
+__pycache__/
+*.pyc
