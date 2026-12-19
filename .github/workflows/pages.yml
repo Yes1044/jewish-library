@@ -1,184 +1,38 @@
 name: Construir y publicar en GitHub Pages
-
 on:
   push:
     branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
   pages: write
   id-token: write
-
 concurrency:
   group: pages
   cancel-in-progress: true
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
       - name: Pruebas del constructor
         run: python3 tests/test_build.py
-
-      - name: Descargar los textos de Sefaria (solo las carpetas necesarias)
-        run: |
-          mkdir -p Sefaria-Export/json
-          python3 - << 'PY'
-          import urllib.request, urllib.parse, json, os
-          prefixes = ["json/Tanakh/", "json/Mishnah/", "json/Talmud/", "json/Kabbalah/"]
-          for prefix in prefixes:
-              token = ""
-              while True:
-                  url = f"https://storage.googleapis.com/storage/v1/b/sefaria-export/o?prefix={urllib.parse.quote(prefix)}&maxResults=1000" + (f"&pageToken={token}" if token else "")
-                  data = json.load(urllib.request.urlopen(url))
-                  for item in data.get("items", []):
-                      name = item["name"]
-                      if name.endswith("/"):
-                          continue
-                      dest = os.path.join("Sefaria-Export", name)
-                      os.makedirs(os.path.dirname(dest), exist_ok=True)
-                      urllib.request.urlretrieve(f"https://storage.googleapis.com/sefaria-export/{urllib.parse.quote(name)}", dest)
-                  token = data.get("nextPageToken", "")
-                  if not token:
-                      break
-              print(f"Listo {prefix}")
-          PY
-          echo "Carpetas descargadas:"; ls Sefaria-Export/json
-
-      - name: Construir el sitio (filtra lic
-cd ~/jewish-library
-cat > .github/workflows/pages.yml << 'EOF'
-name: Construir y publicar en GitHub Pages
-
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Pruebas del constructor
-        run: python3 tests/test_build.py
-
-      - name: Descargar los textos de Sefaria (solo las carpetas necesarias)
-        run: |
-          mkdir -p Sefaria-Export/json
-          python3 - << 'PY'
-          import urllib.request, urllib.parse, json, os
-          prefixes = ["json/Tanakh/", "json/Mishnah/", "json/Talmud/", "json/Kabbalah/"]
-          for prefix in prefixes:
-              token = ""
-              while True:
-                  url = f"https://storage.googleapis.com/storage/v1/b/sefaria-export/o?prefix={urllib.parse.quote(prefix)}&maxResults=1000" + (f"&pageToken={token}" if token else "")
-                  data = json.load(urllib.request.urlopen(url))
-                  for item in data.get("items", []):
-                      name = item["name"]
-                      if name.endswith("/"):
-                          continue
-                      dest = os.path.join("Sefaria-Export", name)
-                      os.makedirs(os.path.dirname(dest), exist_ok=True)
-                      urllib.request.urlretrieve(f"https://storage.googleapis.com/sefaria-export/{urllib.parse.quote(name)}", dest)
-                  token = data.get("nextPageToken", "")
-                  if not token:
-                      break
-              print(f"Listo {prefix}")
-          PY
-          echo "Carpetas descargadas:"; ls Sefaria-Export/json
-
-cd ~/jewish-library
-cat > .github/workflows/pages.yml << 'EOF'
-name: Construir y publicar en GitHub Pages
-
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Pruebas del constructor
-        run: python3 tests/test_build.py
-
-      - name: Descargar los textos de Sefaria (solo las carpetas necesarias)
-        run: |
-          mkdir -p Sefaria-Export/json
-          python3 - << 'PY'
-          import urllib.request, urllib.parse, json, os
-          prefixes = ["json/Tanakh/", "json/Mishnah/", "json/Talmud/", "json/Kabbalah/"]
-          for prefix in prefixes:
-              token = ""
-              while True:
-                  url = f"https://storage.googleapis.com/storage/v1/b/sefaria-export/o?prefix={urllib.parse.quote(prefix)}&maxResults=1000" + (f"&pageToken={token}" if token else "")
-                  data = json.load(urllib.request.urlopen(url))
-                  for item in data.get("items", []):
-                      name = item["name"]
-                      if name.endswith("/"):
-                          continue
-                      dest = os.path.join("Sefaria-Export", name)
-                      os.makedirs(os.path.dirname(dest), exist_ok=True)
-                      urllib.request.urlretrieve(f"https://storage.googleapis.com/sefaria-export/{urllib.parse.quote(name)}", dest)
-                  token = data.get("nextPageToken", "")
-                  if not token:
-                      break
-              print(f"Listo {prefix}")
-          PY
-          echo "Carpetas descargadas:"; ls Sefaria-Export/json
-
-      - name: Construir el sitio (filtra licencias e incrusta todo el texto)
+      - name: Descargar los textos de Sefaria
+        run: python3 tools/download_sefaria.py
+      - name: Construir el sitio
         run: python3 tools/build.py --export Sefaria-Export --out dist
-
-      - name: Resumen de lo incluido y lo omitido
+      - name: Resumen
         run: |
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           cat dist/build-report.txt >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
-
   deploy:
     needs: build
     runs-on: ubuntu-latest
