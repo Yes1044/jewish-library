@@ -60,3 +60,8 @@ Tus otros proyectos incrustan los datos en un solo HTML. Aquí el volumen (Talmu
 - **Textos**: cada versión conserva su licencia, visible en cada página y en «Fuentes y licencias». Las versiones CC BY-SA obligan a conservar atribución y a compartir bajo la misma licencia.
 - La **Reina-Valera 1909** es una traducción cristiana del Antiguo Testamento (dominio público); su numeración puede diferir de la hebrea en algunos pasajes.
 - Textos de [Sefaria](https://www.sefaria.org) (exportación pública) y [HelloAO Bible API](https://bible.helloao.org).
+
+
+## Funciones de lectura comunes (kit compartido)
+
+Los cuatro proyectos comparten el mismo kit, incrustado en `index.html`: **toca un versículo, aleya o párrafo** para marcarlo, copiar la cita (con enlace) o añadir una nota; panel ★ con marcadores, notas, copia de seguridad (exportar/importar JSON) y «continuar leyendo»; tema automático/claro/oscuro; atajos (`/` buscar, `B` marcadores, `T` tema, `←` `→` anterior/siguiente); impresión limpia. Todo se guarda solo en este dispositivo.

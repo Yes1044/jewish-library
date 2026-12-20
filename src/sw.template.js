@@ -21,19 +21,26 @@ self.addEventListener('activate', e => {
   })());
 });
 
+/* Navegación: se abre SIEMPRE la copia guardada (arranca al instante aunque la red sea mala o esté colgada)
+   y, si tiene más de 6 h, se actualiza en segundo plano. Solo se guardan respuestas correctas y directas
+   (nunca un 404, un portal de wifi ni una redirección), para no pisar la copia buena. */
+const MAX_EDAD_MS = 6 * 3600 * 1000;
+function esBuena(r){ return r && r.ok && r.type === 'basic' && !r.redirected; }
+function esVieja(r){ const d = Date.parse(r.headers.get('date') || ''); return !d || Date.now() - d > MAX_EDAD_MS; }
+async function navegar(e, nombreCache){
+  const cache = await caches.open(nombreCache);
+  const copia = await cache.match('./index.html');
+  const actualizar = () => fetch(e.request).then(r => esBuena(r) ? cache.put('./index.html', r.clone()).then(() => r) : r).catch(() => null);
+  if (copia){ if (esVieja(copia)) e.waitUntil(actualizar()); return copia; }
+  return (await actualizar()) || Response.error();
+}
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => {
-      const copy = r.clone();
-      caches.open(SHELL_CACHE).then(c => c.put('./index.html', copy));
-      return r;
-    }).catch(() => caches.match('./index.html')));
-    return;
-  }
+  if (req.mode === 'navigate') { e.respondWith(navegar(e, SHELL_CACHE)); return; }
   e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => {
     if (hit) return hit;
     return fetch(req).then(r => {

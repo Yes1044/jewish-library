@@ -530,6 +530,7 @@ def main():
     data_files = sorted(str(p.relative_to(out)).replace(os.sep, "/") for p in (out / "data").rglob("*.js")
                         if p.name != Path(idx_name).name)
     shell = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png",
+             "./icon-maskable-192.png", "./icon-maskable-512.png", "./favicon.svg",
              "./" + idx_name]
     sw = (ROOT / "src" / "sw.template.js").read_text(encoding="utf-8")
     sw = (sw.replace("__BUILD__", build_id).replace("__SHELL__", json.dumps(shell))
